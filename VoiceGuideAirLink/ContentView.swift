@@ -1,24 +1,46 @@
-//
-//  ContentView.swift
-//  VoiceGuideAirLink
-//
-//  Created by administrator on 09/01/2026.
-//
-
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject private var router: AppRouter
+
+    private let kActiveSessionId = "vg_active_session_id"
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack(path: $router.path) {
+            StartView()
+                .environmentObject(router)
+                .navigationDestination(for: AppRoute.self) { route in
+                    switch route {
+
+                    case .guideActivate:
+                        GuideActivateLicenseView()
+                            .environmentObject(router)
+
+                    case .guideDashboard(let maxGuests):
+                        GuideDashboardView(maxGuests: maxGuests)
+                            .environmentObject(router)
+
+                    case .liveTour(let pin, let maxGuests, let remainingSecondsStart):
+                        let sessionId = UserDefaults.standard.string(forKey: kActiveSessionId) ?? ""
+
+                        LiveTourView(
+                            sessionId: sessionId,
+                            pin: pin,
+                            maxGuests: maxGuests,
+                            remainingSecondsStart: remainingSecondsStart
+                        )
+                        .environmentObject(router)
+
+                    case .guestJoin:
+                        GuestJoinView()
+                            .environmentObject(router)
+                    }
+                }
         }
-        .padding()
     }
 }
 
 #Preview {
     ContentView()
+        .environmentObject(AppRouter())
 }
